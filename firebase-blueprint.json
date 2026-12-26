@@ -1,0 +1,500 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public/workspace learning profile without PII email fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["student", "teacher", "institution", "admin"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "educationLevel": { "type": "string", "maxLength": 80 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "subjects": { "type": "array" },
+        "learningGoals": { "type": "string", "maxLength": 1000 },
+        "dailyMinutes": { "type": "integer" },
+        "examGoal": { "type": "string", "maxLength": 200 },
+        "onboardingCompleted": { "type": "boolean" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "language", "onboardingCompleted", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII document for user email and notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "emailReminders": { "type": "boolean" },
+        "revisionReminders": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "Study Material",
+      "description": "Uploaded and analyzed educational material metadata and extracted outline.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "folder": { "type": "string", "maxLength": 80 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "fileType": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 6000 },
+        "extractedText": { "type": "string", "maxLength": 120000 },
+        "concepts": { "type": "array" },
+        "definitions": { "type": "array" },
+        "formulas": { "type": "array" },
+        "importantTopics": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "analyzed", "error"] },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "status", "createdAt", "updatedAt"]
+    },
+    "TutorConversation": {
+      "title": "Tutor Conversation",
+      "description": "AI Personal Tutor session metadata.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "mode": { "type": "string", "maxLength": 60 },
+        "language": { "type": "string", "enum": ["en", "hi", "bilingual"] },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "mode", "language", "createdAt", "updatedAt"]
+    },
+    "TutorMessage": {
+      "title": "Tutor Message",
+      "description": "Message inside an AI Tutor conversation.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 16000 },
+        "mode": { "type": "string", "maxLength": 60 },
+        "citations": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "role", "content", "createdAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Adaptive assessment definition, responses, and evaluated results.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] },
+        "timeLimitMinutes": { "type": "integer" },
+        "questions": { "type": "array" },
+        "answers": { "type": "object" },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "status": { "type": "string", "enum": ["in_progress", "submitted", "evaluated"] },
+        "feedbackSummary": { "type": "string", "maxLength": 4000 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "subject", "difficulty", "status", "createdAt", "updatedAt"]
+    },
+    "TopicMastery": {
+      "title": "Topic Mastery",
+      "description": "Evidence-backed topic mastery estimate.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "masteryScore": { "type": "number" },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "evidenceCount": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "incorrectCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "needs_revision", "demonstrated"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "subject", "topic", "masteryScore", "evidenceCount", "status", "updatedAt"]
+    },
+    "KnowledgeGap": {
+      "title": "Knowledge Gap",
+      "description": "Multi-evidence conceptual knowledge gap.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "reason": { "type": "string", "maxLength": 800 },
+        "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+        "evidenceCount": { "type": "integer" },
+        "recommendedAction": { "type": "string", "maxLength": 600 },
+        "suggestedMaterialId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "subject", "topic", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "KnowledgeNode": {
+      "title": "Knowledge Node",
+      "description": "Node in a student's interactive knowledge graph.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "chapter": { "type": "string", "maxLength": 120 },
+        "kind": { "type": "string", "enum": ["subject", "chapter", "topic", "concept"] },
+        "description": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "needs_revision", "demonstrated"] },
+        "masteryScore": { "type": "number" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "label", "subject", "kind", "status", "x", "y", "createdAt", "updatedAt"]
+    },
+    "KnowledgeEdge": {
+      "title": "Knowledge Edge",
+      "description": "Dependency or concept connection in the knowledge graph.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sourceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "relation": { "type": "string", "enum": ["prerequisite", "part_of", "related"] },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "sourceId", "targetId", "relation", "createdAt"]
+    },
+    "StudyNote": {
+      "title": "Study Note",
+      "description": "AI-generated or user-edited study note.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "noteType": { "type": "string", "maxLength": 60 },
+        "language": { "type": "string", "enum": ["en", "hi", "bilingual"] },
+        "content": { "type": "string", "maxLength": 40000 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "content", "createdAt", "updatedAt"]
+    },
+    "FlashcardDeck": {
+      "title": "Flashcard Deck",
+      "description": "Subject-wise flashcard collection.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 600 },
+        "cardCount": { "type": "integer" },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "subject", "cardCount", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Spaced-repetition flashcard with SM-2 scheduling fields.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "front": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "back": { "type": "string", "minLength": 1, "maxLength": 2400 },
+        "hint": { "type": "string", "maxLength": 400 },
+        "intervalDays": { "type": "integer" },
+        "easeFactor": { "type": "number" },
+        "repetitions": { "type": "integer" },
+        "nextReviewDate": { "type": "string", "maxLength": 32 },
+        "lastResult": { "type": "string", "enum": ["new", "again", "hard", "good", "easy"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "front", "back", "intervalDays", "easeFactor", "repetitions", "createdAt", "updatedAt"]
+    },
+    "ExamPlan": {
+      "title": "Exam Plan",
+      "description": "Smart exam preparation schedule.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "examDate": { "type": "string", "maxLength": 32 },
+        "dailyHours": { "type": "number" },
+        "syllabusTopics": { "type": "array" },
+        "tasks": { "type": "array" },
+        "progress": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "subject", "examDate", "dailyHours", "createdAt", "updatedAt"]
+    },
+    "PracticeSubmission": {
+      "title": "Practice Submission",
+      "description": "Saved practice lab solution and AI feedback.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "language": { "type": "string", "maxLength": 40 },
+        "problemTitle": { "type": "string", "maxLength": 200 },
+        "work": { "type": "string", "maxLength": 12000 },
+        "feedback": { "type": "string", "maxLength": 8000 },
+        "status": { "type": "string", "enum": ["reviewed", "saved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "subject", "problemTitle", "work", "status", "createdAt"]
+    },
+    "LearningPath": {
+      "title": "Learning Path",
+      "description": "Adaptive learning path with explainable recommendations.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "goal": { "type": "string", "maxLength": 600 },
+        "steps": { "type": "array" },
+        "progress": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "subject", "steps", "progress", "createdAt", "updatedAt"]
+    },
+    "StudySession": {
+      "title": "Study Session",
+      "description": "Logged study session used for real analytics charts.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "activityType": { "type": "string", "maxLength": 60 },
+        "durationMinutes": { "type": "integer" },
+        "date": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "subject", "activityType", "durationMinutes", "date", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 600 },
+        "kind": { "type": "string", "maxLength": 40 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "message", "read", "createdAt"]
+    },
+    "StudyRoom": {
+      "title": "Study Room",
+      "description": "Collaborative study room.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 800 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 140 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "inviteCode": { "type": "string", "maxLength": 24 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "ownerUid", "ownerName", "inviteCode", "isPublic", "createdAt", "updatedAt"]
+    },
+    "RoomMember": {
+      "title": "Room Member",
+      "description": "Member entry in a study room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "moderator", "member"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "joinedAt"]
+    },
+    "RoomMessage": {
+      "title": "Room Message",
+      "description": "Discussion message inside a study room.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "flagged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "content", "createdAt"]
+    },
+    "RoomResource": {
+      "title": "Room Resource",
+      "description": "Shared note or quiz resource in a study room.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 12000 },
+        "kind": { "type": "string", "enum": ["note", "quiz", "link"] },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "kind", "authorUid", "authorName", "createdAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "Teacher-managed classroom.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 800 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "inviteCode": { "type": "string", "maxLength": 24 },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "subject", "teacherUid", "teacherName", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "ClassroomMember": {
+      "title": "Classroom Member",
+      "description": "Student enrolled in a classroom.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "avgScore": { "type": "number" },
+        "gapsCount": { "type": "integer" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "joinedAt"]
+    },
+    "ClassroomAssignment": {
+      "title": "Classroom Assignment",
+      "description": "Assignment issued by a teacher in a classroom.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "dueDate", "teacherUid", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Help & support submission.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "category", "subject", "message", "status", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "Moderation Report",
+      "description": "Flagged content report for platform admins.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "messageId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "excerpt": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "dismissed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Institution": {
+      "title": "Institution",
+      "description": "Educational institution record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "city": { "type": "string", "maxLength": 100 },
+        "subjects": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User workspace profiles" },
+    "/users/{uid}/private/info": { "schema": { "$ref": "#/entities/UserPrivateInfo" }, "description": "Isolated PII email and notification settings" },
+    "/users/{uid}/materials/{materialId}": { "schema": { "$ref": "#/entities/StudyMaterial" }, "description": "Uploaded and analyzed study materials" },
+    "/users/{uid}/tutorConversations/{convId}": { "schema": { "$ref": "#/entities/TutorConversation" }, "description": "AI Tutor conversation metadata" },
+    "/users/{uid}/tutorConversations/{convId}/messages/{msgId}": { "schema": { "$ref": "#/entities/TutorMessage" }, "description": "Messages within an AI Tutor conversation" },
+    "/users/{uid}/assessments/{assessmentId}": { "schema": { "$ref": "#/entities/Assessment" }, "description": "Adaptive assessments and evaluated attempts" },
+    "/users/{uid}/topicMastery/{topicId}": { "schema": { "$ref": "#/entities/TopicMastery" }, "description": "Per-topic mastery estimates" },
+    "/users/{uid}/knowledgeGaps/{gapId}": { "schema": { "$ref": "#/entities/KnowledgeGap" }, "description": "Evidence-supported knowledge gaps" },
+    "/users/{uid}/knowledgeNodes/{nodeId}": { "schema": { "$ref": "#/entities/KnowledgeNode" }, "description": "Knowledge graph nodes" },
+    "/users/{uid}/knowledgeEdges/{edgeId}": { "schema": { "$ref": "#/entities/KnowledgeEdge" }, "description": "Knowledge graph edges" },
+    "/users/{uid}/notes/{noteId}": { "schema": { "$ref": "#/entities/StudyNote" }, "description": "AI-generated and edited study notes" },
+    "/users/{uid}/flashcardDecks/{deckId}": { "schema": { "$ref": "#/entities/FlashcardDeck" }, "description": "Flashcard decks" },
+    "/users/{uid}/flashcardDecks/{deckId}/cards/{cardId}": { "schema": { "$ref": "#/entities/Flashcard" }, "description": "Spaced-repetition flashcards" },
+    "/users/{uid}/examPlans/{planId}": { "schema": { "$ref": "#/entities/ExamPlan" }, "description": "Exam preparation schedules" },
+    "/users/{uid}/practiceSubmissions/{subId}": { "schema": { "$ref": "#/entities/PracticeSubmission" }, "description": "Interactive practice lab submissions" },
+    "/users/{uid}/learningPaths/{pathId}": { "schema": { "$ref": "#/entities/LearningPath" }, "description": "Personalized adaptive learning paths" },
+    "/users/{uid}/studySessions/{sessionId}": { "schema": { "$ref": "#/entities/StudySession" }, "description": "Logged study sessions for analytics" },
+    "/users/{uid}/notifications/{notifId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notification feed" },
+    "/studyRooms/{roomId}": { "schema": { "$ref": "#/entities/StudyRoom" }, "description": "Collaborative study rooms" },
+    "/studyRooms/{roomId}/members/{memberUid}": { "schema": { "$ref": "#/entities/RoomMember" }, "description": "Study room members" },
+    "/studyRooms/{roomId}/messages/{msgId}": { "schema": { "$ref": "#/entities/RoomMessage" }, "description": "Study room discussion messages" },
+    "/studyRooms/{roomId}/resources/{resId}": { "schema": { "$ref": "#/entities/RoomResource" }, "description": "Shared study room notes and quizzes" },
+    "/classrooms/{classroomId}": { "schema": { "$ref": "#/entities/Classroom" }, "description": "Teacher-managed classrooms" },
+    "/classrooms/{classroomId}/members/{memberUid}": { "schema": { "$ref": "#/entities/ClassroomMember" }, "description": "Students enrolled in classrooms" },
+    "/classrooms/{classroomId}/assignments/{assignId}": { "schema": { "$ref": "#/entities/ClassroomAssignment" }, "description": "Classroom assignments" },
+    "/supportTickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Help and support tickets" },
+    "/moderationReports/{reportId}": { "schema": { "$ref": "#/entities/ModerationReport" }, "description": "Content moderation reports" },
+    "/institutions/{instId}": { "schema": { "$ref": "#/entities/Institution" }, "description": "Educational institution records" }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Learn Sphere AI",
+  "description": "Adaptive AI learning and knowledge intelligence platform for students, teachers, and institutions.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
